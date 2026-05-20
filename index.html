@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Video Game Database</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        background: #111827;
+        color: white;
+        padding: 30px;
+      }
+
+      h1 {
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 2.5rem;
+      }
+
+      .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+      }
+
+      button {
+        padding: 12px 20px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        background: #2563eb;
+        color: white;
+        font-size: 1rem;
+        transition: 0.3s;
+      }
+
+      button:hover {
+        background: #1d4ed8;
+        transform: scale(1.05);
+      }
+
+      .table-container {
+        overflow-x: auto;
+        margin-bottom: 40px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #1f2937;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      th {
+        background: #374151;
+        padding: 15px;
+        text-align: left;
+      }
+
+      td {
+        padding: 12px;
+        border-bottom: 1px solid #374151;
+      }
+
+      tr:hover {
+        background: #2d3748;
+      }
+
+      .result-box {
+        background: #1f2937;
+        padding: 20px;
+        border-radius: 12px;
+        margin-top: 20px;
+      }
+
+      .result-card {
+        background: #374151;
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 10px;
+      }
+
+      .join-title {
+        color: #60a5fa;
+        margin-bottom: 15px;
+      }
+    </style>
+  </head>
+  <body>
+
+    <h1>🎮 Video Games Database</h1>
+
+    <div class="buttons">
+      <button onclick="showGames()">Show Games</button>
+      <button onclick="showStudios()">Show Studios</button>
+      <button onclick="runJoin()">Run JOIN</button>
+      <button onclick="showRPGGames()">RPG Games</button>
+      <button onclick="countGames()">Games Per Studio</button>
+    </div>
+
+    <div class="table-container">
+      <table id="dataTable">
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="result-box">
+      <h2 class="join-title">Query Results</h2>
+      <div id="results"></div>
+    </div>
+
+    <script>
+      // =========================
+      // STUDIOS TABLE
+      // =========================
+      const studios = [
+        { studio_id: 1, name: "Nintendo", country: "Japan" },
+        { studio_id: 2, name: "Rockstar Games", country: "USA" },
+        { studio_id: 3, name: "Mojang", country: "Sweden" },
+        { studio_id: 4, name: "Valve", country: "USA" },
+        { studio_id: 5, name: "Game Freak", country: "Japan" }
+      ];
+
+      // =========================
+      // GAMES TABLE
+      // =========================
+      const games = [
+        { game_id: 1, title: "Minecraft", genre: "Sandbox", studio_id: 3 },
+        { game_id: 2, title: "Pokemon Emerald", genre: "RPG", studio_id: 5 },
+        { game_id: 3, title: "Half-Life 2", genre: "Shooter", studio_id: 4 },
+        { game_id: 4, title: "GTA V", genre: "Open World", studio_id: 2 },
+        { game_id: 5, title: "Zelda BOTW", genre: "Adventure", studio_id: 1 },
+        { game_id: 6, title: "Portal 2", genre: "Puzzle", studio_id: 4 },
+        { game_id: 7, title: "Pokemon Platinum", genre: "RPG", studio_id: 5 },
+        { game_id: 8, title: "Red Dead Redemption 2", genre: "Action", studio_id: 2 },
+        { game_id: 9, title: "Super Mario Odyssey", genre: "Platformer", studio_id: 1 },
+        { game_id: 10, title: "Counter-Strike 2", genre: "Shooter", studio_id: 4 }
+      ];
+
+      // =========================
+      // TABLE DISPLAY FUNCTION
+      // =========================
+      function renderTable(data) {
+        const tableHead = document.getElementById("tableHead");
+        const tableBody = document.getElementById("tableBody");
+
+        tableHead.innerHTML = "";
+        tableBody.innerHTML = "";
+
+        if (data.length === 0) return;
+
+        const headers = Object.keys(data[0]);
+
+        let headRow = "<tr>";
+        headers.forEach(header => {
+          headRow += `<th>${header}</th>`;
+        });
+        headRow += "</tr>";
+
+        tableHead.innerHTML = headRow;
+
+        data.forEach(item => {
+          let row = "<tr>";
+
+          headers.forEach(header => {
+            row += `<td>${item[header]}</td>`;
+          });
+
+          row += "</tr>";
+          tableBody.innerHTML += row;
+        });
+      }
+
+      // =========================
+      // SHOW GAMES
+      // =========================
+      function showGames() {
+        renderTable(games);
+        document.getElementById("results").innerHTML =
+                "<div class='result-card'>Displaying all games table data.</div>";
+      }
+
+      // =========================
+      // SHOW STUDIOS
+      // =========================
+      function showStudios() {
+        renderTable(studios);
+        document.getElementById("results").innerHTML =
+                "<div class='result-card'>Displaying all studios table data.</div>";
+      }
+
+      // =========================
+      // INNER JOIN SIMULATION
+      // =========================
+      function runJoin() {
+        const joinedData = games.map(game => {
+          const studio = studios.find(
+                  s => s.studio_id === game.studio_id
+          );
+
+          return {
+            title: game.title,
+            genre: game.genre,
+            studio: studio.name,
+            country: studio.country
+          };
+        });
+
+        renderTable(joinedData);
+
+        let html = "";
+
+        joinedData.forEach(game => {
+          html += `
+          <div class="result-card">
+            <strong>${game.title}</strong><br>
+            Genre: ${game.genre}<br>
+            Studio: ${game.studio}<br>
+            Country: ${game.country}
+          </div>
+        `;
+        });
+
+        document.getElementById("results").innerHTML = html;
+      }
+
+      // =========================
+      // FILTER RPG GAMES
+      // =========================
+      function showRPGGames() {
+        const rpgGames = games.filter(game => game.genre === "RPG");
+
+        renderTable(rpgGames);
+
+        document.getElementById("results").innerHTML =
+                `<div class="result-card">
+          Found ${rpgGames.length} RPG games.
+        </div>`;
+      }
+
+      // =========================
+      // COUNT GAMES PER STUDIO
+      // =========================
+      function countGames() {
+        const counts = studios.map(studio => {
+          const total = games.filter(
+                  game => game.studio_id === studio.studio_id
+          ).length;
+
+          return {
+            studio: studio.name,
+            total_games: total
+          };
+        });
+
+        renderTable(counts);
+
+        let html = "";
+
+        counts.forEach(item => {
+          html += `
+          <div class="result-card">
+            ${item.studio} developed
+            <strong>${item.total_games}</strong> games.
+          </div>
+        `;
+        });
+
+        document.getElementById("results").innerHTML = html;
+      }
+
+      // Load games on startup
+      showGames();
+    </script>
+
+  </body>
+</html>
